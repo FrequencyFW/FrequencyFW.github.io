@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Frequency Framework — Pattern Recognition Methodology</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #060608;
+    --bg-secondary: #0c0c10;
+    --bg-tertiary: #111115;
+    --bg-card: #141418;
+    --gold: #c9a84c;
+    --gold-dim: #8a7235;
+    --gold-bright: #e0c56a;
+    --red: #c0392b;
+    --red-bright: #e74c3c;
+    --amber: #d4881e;
+    --teal: #1abc9c;
+    --text-primary: #e8e6e1;
+    --text-secondary: #9a9890;
+    --text-tertiary: #5a5850;
+    --text-faint: #3a3830;
+    --border: rgba(201,168,76,0.08);
+    --border-hover: rgba(201,168,76,0.2);
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'Source Serif 4', Georgia, serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* === FIXED NAV === */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(6,6,8,0.7);
+    backdrop-filter: blur(30px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; padding: 0 2rem;
+  }
+  .nav-brand {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 5px; color: var(--gold-dim); text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px;
+    color: var(--text-tertiary); text-decoration: none; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* === ORB HERO === */
+  .orb-hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 4rem 2rem;
+  }
+  .orb-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 30% 70%, rgba(192,57,43,0.03) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 30%, rgba(26,188,156,0.02) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .orb-container {
+    position: relative;
+    width: 280px; height: 280px;
+    margin-bottom: 3rem;
+    cursor: pointer;
+    opacity: 0;
+    animation: orbReveal 2s ease forwards 0.3s;
+  }
+  .orb-ring-outer {
+    position: absolute; inset: -20px;
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: 50%;
+    animation: ringRotate 30s linear infinite;
+  }
+  .orb-ring-outer::before {
+    content: '';
+    position: absolute; top: -3px; left: 50%;
+    width: 6px; height: 6px; margin-left: -3px;
+    background: var(--gold); border-radius: 50%;
+    box-shadow: 0 0 12px var(--gold);
+  }
+  .orb-ring-mid {
+    position: absolute; inset: -8px;
+    border: 1px solid rgba(201,168,76,0.06);
+    border-radius: 50%;
+    animation: ringRotate 20s linear infinite reverse;
+  }
+  .orb-ring-mid::before {
+    content: '';
+    position: absolute; bottom: -2px; left: 50%;
+    width: 4px; height: 4px; margin-left: -2px;
+    background: var(--red); border-radius: 50%;
+    box-shadow: 0 0 8px var(--red);
+  }
+  .orb-sphere {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 35%,
+        rgba(201,168,76,0.2) 0%,
+        rgba(201,168,76,0.08) 30%,
+        rgba(10,10,12,0.9) 60%,
+        rgba(6,6,8,1) 100%);
+    box-shadow:
+      0 0 60px rgba(201,168,76,0.08),
+      0 0 120px rgba(201,168,76,0.04),
+      inset 0 0 80px rgba(6,6,8,0.8),
+      inset 0 -20px 60px rgba(192,57,43,0.05);
+    border: 1px solid rgba(201,168,76,0.12);
+    animation: orbPulse 6s ease-in-out infinite;
+    overflow: hidden;
+  }
+  .orb-sphere::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(201,168,76,0.3) 20%,
+      rgba(192,57,43,0.4) 50%,
+      rgba(201,168,76,0.3) 80%,
+      transparent 100%);
+    animation: freqLine 3s ease-in-out infinite;
+  }
+  .orb-sphere::after {
+    content: '';
+    position: absolute;
+    top: 45%; left: 15%; right: 15%;
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(201,168,76,0.15) 30%,
+      rgba(26,188,156,0.2) 50%,
+      rgba(201,168,76,0.15) 70%,
+      transparent 100%);
+    animation: freqLine 4s ease-in-out infinite 1s;
+  }
+  .orb-glow {
+    position: absolute;
+    bottom: -40px; left: 50%;
+    transform: translateX(-50%);
+    width: 200px; height: 80px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .orb-data {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--text-faint);
+    animation: dataFade 4s ease-in-out infinite;
+  }
+  .orb-data.d1 { top: 20px; right: -100px; animation-delay: 0s; }
+  .orb-data.d2 { bottom: 40px; left: -90px; animation-delay: 1.5s; }
+  .orb-data.d3 { top: 50%; right: -120px; animation-delay: 3s; }
+  .orb-data.d4 { top: 60px; left: -80px; animation-delay: 2s; }
+  .orb-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 400; line-height: 1.2;
+    max-width: 600px;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.2s;
+  }
+  .orb-title em { font-style: italic; color: var(--gold); }
+  .orb-subtitle {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.5s;
+  }
+  .orb-slogan {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--gold-dim);
+    letter-spacing: 1px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.8s;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 6px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2.2s;
+  }
+  .scroll-hint span {
+    font-family: var(--font-mono);
+    font-size: 9px; letter-spacing: 3px;
+    color: var(--text-faint); text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 30px;
+    background: linear-gradient(180deg, var(--gold-dim), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* === LIVE TICKER === */
+  .ticker {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .ticker-track {
+    display: flex;
+    animation: tickerScroll 40s linear infinite;
+    width: max-content;
+  }
+  .ticker-item {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    padding: 0 2rem;
+    color: var(--text-tertiary);
+  }
+  .ticker-item .t-val { color: var(--text-secondary); }
+  .ticker-item .t-red { color: var(--red); }
+  .ticker-item .t-gold { color: var(--gold); }
+  .ticker-item .t-green { color: var(--teal); }
+  .pulse { display: inline-block; width: 6px; height: 6px;
+    background: var(--red); border-radius: 50%;
+    margin-right: 4px; vertical-align: middle;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* === VERTICALS === */
+  .verticals-section {
+    max-width: 1200px; margin: 0 auto;
+    padding: 6rem 2rem;
+  }
+  .v-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .v-header-label {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 4px; color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+  .v-header-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border-hover), transparent);
+  }
+  .v-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .v-cell {
+    background: var(--bg-card);
+    padding: 2.5rem;
+    position: relative;
+    transition: background 0.4s;
+    cursor: pointer;
+  }
+  .v-cell:hover { background: var(--bg-tertiary); }
+  .v-cell-tag {
+    font-family: var(--font-mono); font-size: 9px;
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .tag-gold { color: var(--gold); }
+  .tag-red { color: var(--red); }
+  .tag-green { color: var(--teal); }
+  .tag-blue { color: #5b9bd5; }
+  .v-cell-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 400;
+    margin-bottom: 0.75rem; line-height: 1.3;
+  }
+  .v-cell-desc {
+    font-size: 0.9rem; color: var(--text-secondary);
+    line-height: 1.6; margin-bottom: 1.5rem;
+  }
+  .v-cell-stat {
+    display: flex; align-items: baseline; gap: 0.5rem;
+  }
+  .v-cell-num {
+    font-family: var(--font-mono); font-size: 2rem;
+    font-weight: 500; color: var(--gold);
+  }
+  .v-cell-unit {
+    font-family: var(--font-mono); font-size: 10px;
+    color: var(--text-tertiary); letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* === TWO LAWS === */
+  .laws {
+    max-width: 1200px; margin: 0 auto;
+    padding: 6rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .laws-divider {
+    background: linear-gradient(180deg, transparent, var(--gold-dim), transparent);
+    height: 100%;
+  }
+  .law {
+    padding: 1rem 0;
+  }
+  .law-num {
+    font-family: var(--font-mono); font-size: 9px;
+    letter-spacing: 4px; color: var(--text-faint);
+    text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .law h3 {
+    font-family: var(--font-display);
+    font-size: 1.6rem; font-weight: 400;
+    margin-bottom: 1rem; line-height: 1.3;
+  }
+  .law h3 em { color: var(--gold); font-style: italic; }
+  .law p {
+    font-size: 0.95rem; color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  /* === QUOTE BREAK === */
+  .quote-break {
+    text-align: center;
+    padding: 8rem 2rem;
+    position: relative;
+  }
+  .quote-break::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    width: 500px; height: 300px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse, rgba(192,57,43,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .qb-text {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-style: italic; font-weight: 400;
+    max-width: 600px; margin: 0 auto;
+    line-height: 1.5; position: relative;
+  }
+  .qb-gold { color: var(--gold); }
+
+  /* === TOOLS / CONNECT === */
+  .bottom-section {
+    max-width: 1200px; margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+  .bottom-block-label {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 4px; color: var(--gold-dim);
+    text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .tools-list {
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .tool-row {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-card);
+    transition: border-color 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .tool-row:hover { border-color: var(--border-hover); }
+  .tool-row-name {
+    font-family: var(--font-body);
+    font-size: 0.9rem; color: var(--text-secondary);
+  }
+  .tool-row-count {
+    font-family: var(--font-mono); font-size: 0.85rem;
+    color: var(--gold);
+  }
+  .connect-links {
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+  .connect-link {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-card);
+    text-decoration: none;
+    transition: border-color 0.3s;
+  }
+  .connect-link:hover { border-color: var(--border-hover); }
+  .connect-link-name {
+    font-family: var(--font-body);
+    font-size: 0.9rem; color: var(--text-secondary);
+  }
+  .connect-link-arrow {
+    font-family: var(--font-mono); font-size: 0.8rem;
+    color: var(--text-faint);
+  }
+
+  /* === FOOTER === */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    text-align: center;
+  }
+  .footer-copy {
+    font-family: var(--font-mono); font-size: 9px;
+    letter-spacing: 3px; color: var(--text-faint);
+    text-transform: uppercase;
+  }
+  .footer-legal {
+    font-size: 0.75rem; color: var(--text-faint);
+    max-width: 500px; margin: 0.75rem auto 0;
+    line-height: 1.6;
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes orbReveal {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes orbPulse {
+    0%, 100% { box-shadow: 0 0 60px rgba(201,168,76,0.08), 0 0 120px rgba(201,168,76,0.04), inset 0 0 80px rgba(6,6,8,0.8); }
+    50% { box-shadow: 0 0 80px rgba(201,168,76,0.12), 0 0 160px rgba(201,168,76,0.06), inset 0 0 60px rgba(6,6,8,0.7); }
+  }
+  @keyframes ringRotate { to { transform: rotate(360deg); } }
+  @keyframes freqLine {
+    0%, 100% { opacity: 0.3; transform: translateY(0); }
+    50% { opacity: 0.8; transform: translateY(-3px); }
+  }
+  @keyframes dataFade {
+    0%, 100% { opacity: 0; }
+    30%, 70% { opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(192,57,43,0.4); }
+    50% { box-shadow: 0 0 0 5px rgba(192,57,43,0); }
+  }
+  @keyframes tickerScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .v-grid { grid-template-columns: 1fr; }
+    .laws { grid-template-columns: 1fr; gap: 2rem; }
+    .laws-divider { display: none; }
+    .bottom-section { grid-template-columns: 1fr; }
+    .orb-data { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">The Frequency Framework</div>
+    <ul class="nav-links">
+      <li><a href="https://frequencyframework.org/methodology/">Methodology</a></li>
+      <li><a href="https://frequencyframework.org/case-studies/">Case Studies</a></li>
+      <li><a href="https://frequencyfw.github.io/Tools/" target="_blank">Tools</a></li>
+      <li><a href="https://frequencyfw.github.io/Orb/" target="_blank">The Orb</a></li>
+      <li><a href="https://patreon.com/TheFrequencyFramework" target="_blank">Patreon</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ORB HERO -->
+<section class="orb-hero">
+  <div class="orb-container" onclick="window.open('https://frequencyfw.github.io/Orb/','_blank')">
+    <div class="orb-ring-outer"></div>
+    <div class="orb-ring-mid"></div>
+    <div class="orb-sphere"></div>
+    <div class="orb-glow"></div>
+
+    <div class="orb-data d1">432 Hz</div>
+    <div class="orb-data d2">7.83 Hz</div>
+    <div class="orb-data d3">LAW 1 // LAW 2</div>
+    <div class="orb-data d4">94.9%</div>
+  </div>
+
+  <div class="orb-title">Truth requires <em>zero</em> maintenance energy</div>
+  <p class="orb-subtitle">A thermodynamic framework for detecting truth and deception — tested across criminal investigation, geopolitical prediction, and live war documentation.</p>
+  <div class="orb-slogan">"Bullshit gets tired. Truth doesn't."</div>
+
+  <div class="scroll-hint">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- LIVE TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <div class="ticker-item"><span class="pulse"></span> EPIC FURY <span class="t-val">Day 49</span></div>
+    <div class="ticker-item">CEASEFIRE <span class="t-gold">5 days remaining</span></div>
+    <div class="ticker-item">BLOCKADE <span class="t-val">Day 5</span></div>
+    <div class="ticker-item">HORMUZ <span class="t-red">Opened — temporary, conditional</span></div>
+    <div class="ticker-item">SPEECH ACTS <span class="t-val">37 logged</span></div>
+    <div class="ticker-item">BRENT <span class="t-red">$90.38 (-9.07%)</span></div>
+    <div class="ticker-item">S&amp;P 500 <span class="t-green">7,126 (record)</span></div>
+    <div class="ticker-item">BLIND TESTS <span class="t-gold">94.9% accuracy</span></div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item"><span class="pulse"></span> EPIC FURY <span class="t-val">Day 49</span></div>
+    <div class="ticker-item">CEASEFIRE <span class="t-gold">5 days remaining</span></div>
+    <div class="ticker-item">BLOCKADE <span class="t-val">Day 5</span></div>
+    <div class="ticker-item">HORMUZ <span class="t-red">Opened — temporary, conditional</span></div>
+    <div class="ticker-item">SPEECH ACTS <span class="t-val">37 logged</span></div>
+    <div class="ticker-item">BRENT <span class="t-red">$90.38 (-9.07%)</span></div>
+    <div class="ticker-item">S&amp;P 500 <span class="t-green">7,126 (record)</span></div>
+    <div class="ticker-item">BLIND TESTS <span class="t-gold">94.9% accuracy</span></div>
+  </div>
+</div>
+
+<!-- VERTICALS -->
+<section class="verticals-section">
+  <div class="v-header">
+    <span class="v-header-label">Active verticals</span>
+    <div class="v-header-line"></div>
+  </div>
+
+  <div class="v-grid">
+    <div class="v-cell" onclick="window.location.href='https://frequencyframework.org/about/'">
+      <div class="v-cell-tag tag-gold">Criminal Investigation</div>
+      <div class="v-cell-title">Blind Test Library</div>
+      <div class="v-cell-desc">Five scored blind tests applied without knowing the answers. Four-phase protocol validated across serial offender archetypes. Three unsolved composites including the Kennedy Assassination capstone.</div>
+      <div class="v-cell-stat">
+        <span class="v-cell-num">94.9%</span>
+        <span class="v-cell-unit">Across 138 scored elements</span>
+      </div>
+    </div>
+
+    <div class="v-cell" onclick="window.open('https://patreon.com/TheFrequencyFramework','_blank')">
+      <div class="v-cell-tag tag-red"><span class="pulse"></span> Live — Operation Epic Fury</div>
+      <div class="v-cell-title">War Documented in Real Time</div>
+      <div class="v-cell-desc">Live documentation of an active conflict. Speech Act Pattern tracking the gap between rhetoric and reality. Oil, blockade, ceasefire, and market impact analysis. Daily sweeps on Patreon.</div>
+      <div class="v-cell-stat">
+        <span class="v-cell-num">Daily</span>
+        <span class="v-cell-unit">Sweeps · 6 PM Pacific</span>
+      </div>
+    </div>
+
+    <div class="v-cell" onclick="window.open('https://patreon.com/TheFrequencyFramework','_blank')">
+      <div class="v-cell-tag tag-green">Historical Analysis</div>
+      <div class="v-cell-title">250 at 250</div>
+      <div class="v-cell-desc">A 13-week primary source series. What the founders actually wrote — in their own handwriting, from government archives. Publishing weekly through July 4, 2026.</div>
+      <div class="v-cell-stat">
+        <span class="v-cell-num">13</span>
+        <span class="v-cell-unit">Week series · through July 4</span>
+      </div>
+    </div>
+
+    <div class="v-cell" onclick="window.open('https://patreon.com/TheFrequencyFramework','_blank')">
+      <div class="v-cell-tag tag-blue">California Scorecard</div>
+      <div class="v-cell-title">State Policy Analysis</div>
+      <div class="v-cell-desc">Framework methodology applied to California policy. Gas prices, housing, CalPERS, infrastructure. Governor's race tracking for the June primary. No partisan lean.</div>
+      <div class="v-cell-stat">
+        <span class="v-cell-num">Weekly</span>
+        <span class="v-cell-unit">Published on Patreon</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-break">
+  <div class="qb-text">"Truth stabilizes over time. Deception requires <span class="qb-gold">escalating energy</span> to maintain. This energy leaves detectable signatures — in criminal evidence, in institutional behavior, in geopolitical coordination, and in historical narratives that don't survive contact with their own documents."</div>
+</div>
+
+<!-- TWO LAWS -->
+<section class="laws">
+  <div class="law">
+    <div class="law-num">Law 1 — Thermodynamic Law of Truth</div>
+    <h3>Truth propagates like energy through a <em>perfect fluid</em></h3>
+    <p>Zero maintenance energy required. New evidence strengthens it. It stabilizes over time. The Bundy conclusion has been stable for 37 years. No one defends it. No one coordinates its maintenance. It just holds.</p>
+  </div>
+  <div class="laws-divider"></div>
+  <div class="law">
+    <div class="law-num">Law 2 — Thermodynamic Law of Deception</div>
+    <h3>Every lie creates <em>friction</em></h3>
+    <p>New evidence forces reframing, redirection, escalation. The Kennedy conclusion has been decaying for 60 years — from "lone gunman" to the government's own second investigation contradicting the first. Same methodology detected both.</p>
+  </div>
+</section>
+
+<!-- TOOLS / CONNECT -->
+<section class="bottom-section">
+  <div>
+    <div class="bottom-block-label">Interactive tools</div>
+    <div class="tools-list">
+      <a class="tool-row" href="https://frequencyfw.github.io/Tools/" target="_blank">
+        <span class="tool-row-name">Geopolitical analysis suite</span>
+        <span class="tool-row-count">8 tools</span>
+      </a>
+      <a class="tool-row" href="https://frequencyfw.github.io/Tools/" target="_blank">
+        <span class="tool-row-name">Sports analytics suite</span>
+        <span class="tool-row-count">6 tools</span>
+      </a>
+      <a class="tool-row" href="https://frequencyfw.github.io/Tools/" target="_blank">
+        <span class="tool-row-name">California policy tools</span>
+        <span class="tool-row-count">1 tool</span>
+      </a>
+      <a class="tool-row" href="https://frequencyfw.github.io/Orb/" target="_blank">
+        <span class="tool-row-name">The Orb — immersive experience</span>
+        <span class="tool-row-count">432 Hz</span>
+      </a>
+    </div>
+  </div>
+
+  <div>
+    <div class="bottom-block-label">Follow the work</div>
+    <div class="connect-links">
+      <a class="connect-link" href="https://patreon.com/TheFrequencyFramework" target="_blank">
+        <span class="connect-link-name">Patreon — daily sweeps &amp; analysis</span>
+        <span class="connect-link-arrow">&rarr;</span>
+      </a>
+      <a class="connect-link" href="https://twitter.com/TheFrequencyFW" target="_blank">
+        <span class="connect-link-name">X / Twitter — @TheFrequencyFW</span>
+        <span class="connect-link-arrow">&rarr;</span>
+      </a>
+      <a class="connect-link" href="https://bsky.app/profile/frequencyframework.bsky.social" target="_blank">
+        <span class="connect-link-name">Bluesky</span>
+        <span class="connect-link-arrow">&rarr;</span>
+      </a>
+      <a class="connect-link" href="https://www.youtube.com/@TheFrequencyFW" target="_blank">
+        <span class="connect-link-name">YouTube — @TheFrequencyFW</span>
+        <span class="connect-link-arrow">&rarr;</span>
+      </a>
+      <a class="connect-link" href="https://frequencyfw.github.io/Tools/" target="_blank">
+        <span class="connect-link-name">GitHub — interactive tools</span>
+        <span class="connect-link-arrow">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">&copy; 2026 The Frequency Framework LLC</div>
+  <div class="footer-legal">Independent research. All analysis represents the author's interpretation of publicly available information. Nothing published constitutes financial, legal, or policy advice.</div>
+</footer>
+
+</body>
+</html>
